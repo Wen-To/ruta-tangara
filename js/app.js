@@ -7,6 +7,12 @@
    - Página de confirmación
    - Botones para copiar datos
    - Video del proyecto (YouTube)
+   Versión 1.1 (etapa ágil):
+   - Opciones de lectura: tamaño del texto y alto contraste (HU-01)
+   - Salidas realizadas según la fecha actual (HU-03)
+   - Archivo de calendario .ics en la confirmación (HU-04)
+   - Enlace para reportar errores en GitHub Issues (HU-07)
+   - Tablas con desplazamiento accesibles por teclado (incidencia 1)
    ========================================================= */
 
 /* ---------------------------------------------------------
@@ -55,6 +61,18 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
     return aFecha(a.fecha) - aFecha(b.fecha);
   }
 
+  /* ---------- Fecha actual y salidas realizadas (HU-03) ----------
+     Una salida cuya fecha ya pasó se muestra como «Realizada» y no admite
+     inscripción. Para probarlo se puede simular otra fecha con ?hoy=AAAA-MM-DD. */
+  const HOY = (function () {
+    const simulada = parametro("hoy");
+    if (simulada && /^\d{4}-\d{2}-\d{2}$/.test(simulada)) return aFecha(simulada);
+    const d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  })();
+  function esPasada(s) { return aFecha(s.fecha) < HOY; }
+  function futuras() { return SALIDAS.filter(s => !esPasada(s)).sort(porFecha); }
+
   /* ---------- Menú para celular ---------- */
   function iniciarMenu() {
     const boton = $(".menu-btn");
@@ -68,18 +86,20 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
 
   /* ---------- Tarjeta de salida ---------- */
   function tarjeta(s) {
-    const pocos = s.disponibles <= 4 ? ' class="pocos"' : "";
+    const pasada = esPasada(s);
+    const pocos = s.disponibles <= 4 && !pasada ? ' class="pocos"' : "";
+    const cupos = pasada ? "Salida realizada" : `Cupos disponibles: ${s.disponibles} de ${s.cupos}`;
     return `
-      <article class="card trip">
+      <article class="card trip${pasada ? " pasada" : ""}">
         <img src="${s.imagen}" alt="${s.imagenAlt}" loading="lazy" width="600" height="400">
         <div class="body">
-          <span class="tag ${s.nivel}">${s.nivel}</span>
+          <div class="etiquetas"><span class="tag ${s.nivel}">${s.nivel}</span>${pasada ? '<span class="tag realizada">Realizada</span>' : ""}</div>
           <h3><a href="salida.html?id=${s.id}">${s.nombre}</a></h3>
           <p class="lugar">${s.lugar}</p>
           <ul class="meta">
             <li>${ICONOS.cal}${fechaTexto(s.fecha)}</li>
             <li>${ICONOS.reloj}${s.duracion} · ${s.horario}</li>
-            <li${pocos}>${ICONOS.personas}Cupos disponibles: ${s.disponibles} de ${s.cupos}</li>
+            <li${pocos}>${ICONOS.personas}${cupos}</li>
           </ul>
           <div class="foot">
             <span class="price">${pesos.format(s.valor)} <small>/ persona</small></span>
@@ -92,12 +112,17 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
   /* ---------- Inicio: próximas salidas y calendario ---------- */
   function iniciarInicio() {
     const proximas = $("#proximas");
-    if (proximas) proximas.innerHTML = SALIDAS.slice().sort(porFecha).slice(0, 3).map(tarjeta).join("");
+    if (proximas) {
+      const lista = futuras().slice(0, 3);
+      proximas.innerHTML = lista.length
+        ? lista.map(tarjeta).join("")
+        : '<p class="card vacio">La temporada terminó. Pronto publicaremos nuevas salidas.</p>';
+    }
     const cuerpo = $("#calendario tbody");
     if (cuerpo) {
       cuerpo.innerHTML = SALIDAS.slice().sort(porFecha).map(s => `
-        <tr>
-          <td>${fechaCorta.format(aFecha(s.fecha))}</td>
+        <tr${esPasada(s) ? ' class="pasada"' : ""}>
+          <td>${fechaCorta.format(aFecha(s.fecha))}${esPasada(s) ? ' <span class="tag realizada">Realizada</span>' : ""}</td>
           <td><a href="salida.html?id=${s.id}">${s.nombre}</a></td>
           <td><span class="tag ${s.nivel}">${s.nivel}</span></td>
           <td>${s.duracion}</td>
@@ -120,10 +145,14 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
       if (orden.value === "fecha") lista.sort(porFecha);
       if (orden.value === "menor") lista.sort((a, b) => a.valor - b.valor);
       if (orden.value === "mayor") lista.sort((a, b) => b.valor - a.valor);
+      // Las salidas realizadas van al final, para que primero se vean las que admiten inscripción.
+      const realizadas = lista.filter(esPasada).sort(porFecha);
+      lista = lista.filter(s => !esPasada(s)).concat(realizadas);
       grilla.innerHTML = lista.length
         ? lista.map(tarjeta).join("")
         : '<p class="card vacio">No hay salidas de este nivel por ahora.</p>';
-      conteo.textContent = `Mostrando ${lista.length} de ${SALIDAS.length} salidas programadas.`;
+      conteo.textContent = `Mostrando ${lista.length} de ${SALIDAS.length} salidas programadas` +
+        (realizadas.length ? ` (${realizadas.length} ya ${realizadas.length === 1 ? "realizada" : "realizadas"}).` : ".");
     }
     chips.forEach(chip => chip.addEventListener("click", () => {
       nivel = chip.dataset.nivel;
@@ -179,6 +208,17 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
       <div class="fact"><div class="badge-ic">${ICONOS.personas}</div><div><small>Cupos disponibles</small><strong>${s.disponibles} de ${s.cupos}</strong></div></div>`;
     $("#valor").innerHTML = `${pesos.format(s.valor)} <small>/ persona</small>`;
     $("#btn-inscribir").href = `inscripcion.html?id=${s.id}`;
+    if (esPasada(s)) {
+      const aviso = $("#aviso-pasada");
+      aviso.hidden = false;
+      aviso.textContent = "Esta salida ya se realizó. Revisa las próximas fechas para inscribirte en otra.";
+      const btn = $("#btn-inscribir");
+      btn.href = "salidas.html";
+      btn.innerHTML = `${ICONOS.cal}Ver próximas salidas`;
+      const ultimo = $("#hechos").querySelector(".fact:last-child");
+      ultimo.querySelector("small").textContent = "Estado";
+      ultimo.querySelector("strong").textContent = "Salida realizada";
+    }
     $("#destacado").innerHTML = `<strong>Dato destacado</strong>${s.destacado}`;
 
     $("#tabla-itinerario tbody").innerHTML = s.itinerario.map(f => `<tr><td class="num">${f[0]}</td><td>${f[1]}</td></tr>`).join("");
@@ -192,7 +232,7 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
     $("#audio-titulo").textContent = `Escucha ${articulo(s.audio.especie)} antes de ir`;
     $("#mas-info").innerHTML = `<a class="ext" href="${s.masInfo.url}" target="_blank" rel="noopener">${s.masInfo.texto}</a>`;
 
-    $("#otras").innerHTML = SALIDAS.filter(x => x.id !== s.id).sort(porFecha).slice(0, 3).map(tarjeta).join("");
+    $("#otras").innerHTML = futuras().filter(x => x.id !== s.id).slice(0, 3).map(tarjeta).join("");
     iniciarPestanas();
   }
   function articulo(especie) {
@@ -230,10 +270,22 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
     const form = $("#form-inscripcion");
     if (!form) return;
     const select = $("#salida");
-    select.innerHTML = SALIDAS.slice().sort(porFecha).map(s =>
+    const disponibles = futuras();
+    const avisoSalida = $("#aviso-salida");
+    if (!disponibles.length) {
+      avisoSalida.hidden = false;
+      avisoSalida.textContent = "Por ahora no hay salidas abiertas para inscripción. Escríbenos y te avisamos cuando publiquemos nuevas fechas.";
+      form.hidden = true;
+      return;
+    }
+    select.innerHTML = disponibles.map(s =>
       `<option value="${s.id}">${s.nombre} · ${fechaCorta.format(aFecha(s.fecha))} · ${pesos.format(s.valor)}</option>`).join("");
     const inicial = buscarSalida(parametro("id"));
-    if (inicial) select.value = inicial.id;
+    if (inicial && !esPasada(inicial)) select.value = inicial.id;
+    if (inicial && esPasada(inicial)) {
+      avisoSalida.hidden = false;
+      avisoSalida.textContent = `La salida «${inicial.nombre}» ya se realizó. Elige otra de las próximas fechas.`;
+    }
 
     function actual() { return buscarSalida(select.value); }
     function participantes() { return Number((form.querySelector('input[name="participantes"]:checked') || {}).value || 1); }
@@ -351,6 +403,52 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
     ].map(f => `<tr><th scope="row">${f[0]}</th><td>${f[1]}</td></tr>`).join("");
     $("#c-total").textContent = pesos.format(datos.total);
     $("#c-llevar").innerHTML = s.llevar.map(x => `<li>${x}</li>`).join("");
+    const btnCal = $("#btn-calendario");
+    if (btnCal) btnCal.addEventListener("click", () => descargarCalendario(s, datos));
+  }
+
+  /* ---------- Archivo de calendario .ics (HU-04) ----------
+     Convierte el horario «5:45 a. m. a 8:45 a. m.» en horas de inicio y fin.
+     Bogotá está en UTC-5 todo el año, por eso se suman 5 horas para expresar la hora en UTC. */
+  function hora24(texto) {
+    const m = texto.match(/(\d{1,2}):(\d{2})\s*([ap])\.?\s*m/i);
+    if (!m) return null;
+    let h = Number(m[1]) % 12;
+    if (m[3].toLowerCase() === "p") h += 12;
+    return { h: h, min: Number(m[2]) };
+  }
+  function utc(iso, t) {
+    const p = iso.split("-").map(Number);
+    const d = new Date(Date.UTC(p[0], p[1] - 1, p[2], t.h + 5, t.min));
+    return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  }
+  function limpiarIcs(t) { return String(t).replace(/([,;\\])/g, "\\$1"); }
+  function descargarCalendario(s, datos) {
+    const partes = s.horario.split(" a ");
+    const inicio = hora24(partes[0]);
+    const fin = hora24(partes.slice(1).join(" a ")) || inicio;
+    if (!inicio) return;
+    const ics = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Ruta Tangara//Salidas//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "BEGIN:VEVENT",
+      `UID:${datos.codigo}@rutatangara.co`,
+      `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`,
+      `DTSTART:${utc(s.fecha, inicio)}`,
+      `DTEND:${utc(s.fecha, fin)}`,
+      `SUMMARY:${limpiarIcs("Ruta Tángara: " + s.nombre)}`,
+      `LOCATION:${limpiarIcs(s.encuentro)}`,
+      `DESCRIPTION:${limpiarIcs("Inscripción " + datos.codigo + ". Participantes: " + datos.participantes + ". Lugar: " + s.lugar + ".")}`,
+      "BEGIN:VALARM", "TRIGGER:-PT12H", "ACTION:DISPLAY", `DESCRIPTION:${limpiarIcs("Mañana: " + s.nombre)}`, "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ruta-tangara-${s.id}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   /* ---------- Botones para copiar ---------- */
@@ -403,8 +501,89 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
     }
   }
 
+  /* ---------- Opciones de lectura (HU-01) ----------
+     Guarda el tamaño del texto y el alto contraste en el navegador para que se
+     mantengan al pasar de una página a otra. */
+  const CLAVE_LECTURA = "rutaTangara.lectura";
+  function leerPreferencias() {
+    try { return JSON.parse(localStorage.getItem(CLAVE_LECTURA)) || {}; } catch (err) { return {}; }
+  }
+  function guardarPreferencias(p) {
+    try { localStorage.setItem(CLAVE_LECTURA, JSON.stringify(p)); } catch (err) { /* sin almacenamiento: solo aplica en esta página */ }
+  }
+  function iniciarLectura() {
+    const barra = $(".barra-lectura");
+    if (!barra) return;
+    const raiz = document.documentElement;
+    const pref = leerPreferencias();
+    function pintar() {
+      const texto = pref.texto || "normal";
+      if (texto === "normal") raiz.removeAttribute("data-texto"); else raiz.setAttribute("data-texto", texto);
+      raiz.classList.toggle("contraste", !!pref.contraste);
+      $$("[data-texto]", barra).forEach(b => b.setAttribute("aria-pressed", String(b.dataset.texto === texto)));
+      $(".bl-contraste", barra).setAttribute("aria-pressed", String(!!pref.contraste));
+    }
+    $$("[data-texto]", barra).forEach(b => b.addEventListener("click", () => {
+      pref.texto = b.dataset.texto;
+      guardarPreferencias(pref);
+      pintar();
+      revisarTablas();
+    }));
+    $(".bl-contraste", barra).addEventListener("click", () => {
+      pref.contraste = !pref.contraste;
+      guardarPreferencias(pref);
+      pintar();
+    });
+    pintar();
+  }
+
+  /* ---------- Tablas con desplazamiento (incidencia 1) ----------
+     Si una tabla no cabe y se desplaza de lado, el contenedor recibe el foco
+     para que también se pueda recorrer con las flechas del teclado. */
+  function revisarTablas() {
+    $$(".tabla-wrap").forEach(caja => {
+      const leyenda = caja.querySelector("caption");
+      if (caja.scrollWidth > caja.clientWidth + 1) {
+        caja.tabIndex = 0;
+        caja.setAttribute("role", "region");
+        caja.setAttribute("aria-label", (leyenda ? leyenda.textContent.trim() : "Tabla") + " (desplazable)");
+      } else {
+        caja.removeAttribute("tabindex");
+        caja.removeAttribute("role");
+        caja.removeAttribute("aria-label");
+      }
+    });
+  }
+  function iniciarTablas() {
+    revisarTablas();
+    let espera;
+    window.addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(revisarTablas, 150); });
+  }
+
+  /* ---------- Reportar un error (HU-07) ----------
+     Abre una incidencia nueva en GitHub Issues con la página ya indicada. */
+  function iniciarReportes() {
+    const pagina = location.pathname.split("/").pop() || "index.html";
+    const titulo = `Error en ${pagina}: `;
+    const cuerpo = [
+      `**Página:** ${pagina}${location.search}`,
+      "**¿Qué intentabas hacer?**",
+      "",
+      "**¿Qué pasó?**",
+      "",
+      "**¿Qué esperabas que pasara?**",
+      "",
+      `**Dispositivo y navegador:** ${navigator.userAgent}`,
+      `**Ancho de pantalla:** ${window.innerWidth} px`
+    ].join("\n");
+    const url = "https://github.com/wen-to/ruta-tangara/issues/new?title=" +
+      encodeURIComponent(titulo) + "&body=" + encodeURIComponent(cuerpo);
+    $$("a.reportar").forEach(a => { a.href = url; });
+  }
+
   /* ---------- Arranque ---------- */
   document.addEventListener("DOMContentLoaded", () => {
+    iniciarLectura();
     iniciarMenu();
     iniciarInicio();
     iniciarSalidas();
@@ -413,6 +592,8 @@ const VIDEO_PROYECTO = "https://youtu.be/oLa4eIzML3U";
     iniciarConfirmacion();
     iniciarCopiar();
     iniciarVideoProyecto();
+    iniciarTablas();
+    iniciarReportes();
     const anio = $("#anio");
     if (anio) anio.textContent = new Date().getFullYear();
   });
