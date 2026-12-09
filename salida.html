@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1F5C4D">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/estilos.css">
+<script>try{var p=JSON.parse(localStorage.getItem("rutaTangara.lectura")||"{}");if(p.texto)document.documentElement.setAttribute("data-texto",p.texto);if(p.contraste)document.documentElement.classList.add("contraste");}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -27,6 +28,17 @@
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol>
 </svg>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="barra-lectura" role="region" aria-label="Opciones de lectura">
+  <div class="wrap">
+    <span class="bl-titulo" aria-hidden="true">Opciones de lectura</span>
+    <div class="bl-grupo" role="group" aria-label="Tamaño del texto">
+      <button type="button" data-texto="normal" aria-pressed="true">A<span class="oculto-visual"> (texto normal)</span></button>
+      <button type="button" data-texto="grande" aria-pressed="false">A+<span class="oculto-visual"> (texto grande)</span></button>
+      <button type="button" data-texto="muy-grande" aria-pressed="false">A++<span class="oculto-visual"> (texto muy grande)</span></button>
+    </div>
+    <button type="button" class="bl-contraste" aria-pressed="false">Alto contraste</button>
+  </div>
+</div>
 
 <header class="site-head">
   <div class="wrap">
@@ -59,6 +71,7 @@
         <div class="texto" id="descripcion"></div>
         <div class="facts" id="hechos"></div>
         <span class="price" style="font-size:26px" id="valor"></span>
+        <p class="aviso-pasada" id="aviso-pasada" role="status" hidden></p>
         <a class="btn primary block" id="btn-inscribir" href="inscripcion.html"><svg class="ic" aria-hidden="true"><use href="#i-bino"/></svg>Inscribirme en esta salida</a>
         <a class="link" href="salidas.html">← Ver otras salidas</a>
       </div>
@@ -158,6 +171,7 @@
         <h2>Proyecto académico</h2>
         <ul>
           <li><a href="proyecto.html">Video y detalles del proyecto</a></li>
+          <li><a class="reportar" href="https://github.com/wen-to/ruta-tangara/issues/new" target="_blank" rel="noopener">Reportar un error del sitio</a></li>
           <li>Electiva I – Diseño de aplicaciones web I</li>
           <li>Corporación Universitaria Iberoamericana</li>
         </ul>

@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1F5C4D">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/estilos.css">
+<script>try{var p=JSON.parse(localStorage.getItem("rutaTangara.lectura")||"{}");if(p.texto)document.documentElement.setAttribute("data-texto",p.texto);if(p.contraste)document.documentElement.classList.add("contraste");}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -27,6 +28,17 @@
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol>
 </svg>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="barra-lectura" role="region" aria-label="Opciones de lectura">
+  <div class="wrap">
+    <span class="bl-titulo" aria-hidden="true">Opciones de lectura</span>
+    <div class="bl-grupo" role="group" aria-label="Tamaño del texto">
+      <button type="button" data-texto="normal" aria-pressed="true">A<span class="oculto-visual"> (texto normal)</span></button>
+      <button type="button" data-texto="grande" aria-pressed="false">A+<span class="oculto-visual"> (texto grande)</span></button>
+      <button type="button" data-texto="muy-grande" aria-pressed="false">A++<span class="oculto-visual"> (texto muy grande)</span></button>
+    </div>
+    <button type="button" class="bl-contraste" aria-pressed="false">Alto contraste</button>
+  </div>
+</div>
 
 <header class="site-head">
   <div class="wrap">
@@ -108,6 +120,7 @@
       <details><summary>¿Pueden participar niños?</summary><div><p>Sí, desde los 8 años y acompañados por un adulto. Recomendamos el Jardín de colibríes o el Humedal al amanecer porque son recorridos cortos y planos.</p></div></details>
       <details><summary>¿Cómo se paga la salida?</summary><div><p>Después de inscribirte, escríbenos por WhatsApp con tu número de inscripción. Te enviaremos los datos para hacer una transferencia en las 48 horas siguientes.</p></div></details>
       <details><summary>¿Qué es el «mal de altura» y me puede afectar en el páramo?</summary><div><p>Es el malestar que algunas personas sienten al subir a gran altitud, con síntomas como dolor de cabeza o cansancio. Bogotá ya está a unos 2.600 metros, por lo que la mayoría de los participantes se adapta bien. Camina despacio, toma agua y avisa al guía si te sientes mal.</p></div></details>
+      <details><summary>¿Cómo reporto un error del sitio?</summary><div><p>Si algo no funciona o no se ve bien, cuéntanos en el <a class="reportar ext" href="https://github.com/wen-to/ruta-tangara/issues/new" target="_blank" rel="noopener">registro de incidencias del proyecto</a> (GitHub Issues). Indica en qué página estabas, qué intentabas hacer y en qué dispositivo. Cada reporte se revisa y se corrige en la siguiente versión del sitio.</p></div></details>
       <details><summary>¿Ruta Tángara es una empresa real?</summary><div><p>No. Es un negocio ficticio creado para un proyecto universitario. Puedes conocer el proyecto y ver el video de su creación en la página <a href="proyecto.html">Proyecto</a>.</p></div></details>
     </div>
   </div>
@@ -146,6 +159,7 @@
         <h2>Proyecto académico</h2>
         <ul>
           <li><a href="proyecto.html">Video y detalles del proyecto</a></li>
+          <li><a class="reportar" href="https://github.com/wen-to/ruta-tangara/issues/new" target="_blank" rel="noopener">Reportar un error del sitio</a></li>
           <li>Electiva I – Diseño de aplicaciones web I</li>
           <li>Corporación Universitaria Iberoamericana</li>
         </ul>

@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#1F5C4D">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/estilos.css">
+<script>try{var p=JSON.parse(localStorage.getItem("rutaTangara.lectura")||"{}");if(p.texto)document.documentElement.setAttribute("data-texto",p.texto);if(p.contraste)document.documentElement.classList.add("contraste");}catch(e){}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -27,6 +28,17 @@
   <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></symbol>
 </svg>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="barra-lectura" role="region" aria-label="Opciones de lectura">
+  <div class="wrap">
+    <span class="bl-titulo" aria-hidden="true">Opciones de lectura</span>
+    <div class="bl-grupo" role="group" aria-label="Tamaño del texto">
+      <button type="button" data-texto="normal" aria-pressed="true">A<span class="oculto-visual"> (texto normal)</span></button>
+      <button type="button" data-texto="grande" aria-pressed="false">A+<span class="oculto-visual"> (texto grande)</span></button>
+      <button type="button" data-texto="muy-grande" aria-pressed="false">A++<span class="oculto-visual"> (texto muy grande)</span></button>
+    </div>
+    <button type="button" class="bl-contraste" aria-pressed="false">Alto contraste</button>
+  </div>
+</div>
 
 <header class="site-head">
   <div class="wrap">
@@ -123,6 +135,8 @@
         <li>Cantos de aves, videos y mapa integrados en las páginas.</li>
         <li>Glosario enlazado desde los términos técnicos.</li>
         <li>Diseño adaptable a celular, con menú desplegable.</li>
+        <li>Opciones de lectura (tamaño del texto y alto contraste) que se recuerdan entre visitas.</li>
+        <li>Archivo de calendario (.ics) para guardar la salida en el celular.</li>
       </ul>
     </div>
   </div>
@@ -138,7 +152,38 @@
   </div>
 </section>
 
-<section class="block">
+<section class="block" id="etapa-agil">
+  <div class="wrap">
+    <div class="head-row"><div><span class="eyebrow">Nueva etapa · Metodología ágil</span><h2>Versión 1.1: mejoras con Kanban</h2></div></div>
+    <div class="grid2" style="align-items:start">
+      <div class="texto">
+        <p>En esta etapa organizamos el trabajo con <strong>Scrumban</strong>: un tablero Kanban con límite de tareas en curso, historias de usuario, reuniones diarias cortas y pruebas con usuarios. Los errores se registran como incidencias en GitHub Issues y cada una se cierra cuando la corrección se publica.</p>
+        <ul class="check" style="margin-top:16px">
+          <li>Opciones de lectura en todas las páginas: tamaño del texto y alto contraste.</li>
+          <li>Las salidas con fecha pasada se marcan como realizadas y ya no admiten inscripción.</li>
+          <li>Botón para agregar la salida al calendario del celular después de inscribirse.</li>
+          <li>Enlace para reportar errores del sitio desde el pie de página y desde Contacto.</li>
+        </ul>
+        <p style="margin-top:16px"><a class="ext" href="https://github.com/wen-to/ruta-tangara/issues?q=is%3Aissue" target="_blank" rel="noopener">Ver el registro de incidencias en GitHub</a></p>
+      </div>
+      <div class="tabla-wrap">
+        <table class="tabla">
+          <caption>Incidencias corregidas en la versión 1.1</caption>
+          <thead><tr><th scope="col">Incidencia</th><th scope="col">Corrección</th></tr></thead>
+          <tbody>
+            <tr><td>Las tablas anchas no se podían recorrer con el teclado en el celular.</td><td>Las tablas que se desplazan reciben el foco y se anuncian como región.</td></tr>
+            <tr><td>En Salidas, los títulos saltaban del nivel 1 al nivel 3.</td><td>Se agregó un título de nivel 2 para el listado.</td></tr>
+            <tr><td>En Proyecto, una lista desbordaba la pantalla a 320 px de ancho.</td><td>Las palabras largas ahora se dividen dentro de su columna.</td></tr>
+            <tr><td>En el celular, la pestaña «Aves que se pueden ver» quedaba oculta.</td><td>Las pestañas se acomodan en dos filas en pantallas angostas.</td></tr>
+            <tr><td>Las salidas pasadas seguían apareciendo como próximas.</td><td>El sitio compara la fecha de cada salida con la fecha actual.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block band">
   <div class="wrap">
     <div class="head-row"><div><span class="eyebrow">Créditos</span><h2>Grabaciones y fuentes</h2></div></div>
     <div class="tabla-wrap">
@@ -200,6 +245,7 @@
         <h2>Proyecto académico</h2>
         <ul>
           <li><a href="proyecto.html">Video y detalles del proyecto</a></li>
+          <li><a class="reportar" href="https://github.com/wen-to/ruta-tangara/issues/new" target="_blank" rel="noopener">Reportar un error del sitio</a></li>
           <li>Electiva I – Diseño de aplicaciones web I</li>
           <li>Corporación Universitaria Iberoamericana</li>
         </ul>
